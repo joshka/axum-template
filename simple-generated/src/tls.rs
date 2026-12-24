@@ -40,7 +40,7 @@ async fn generate(cert_path: &Path, key_path: &Path) -> Result<()> {
     );
     let certified_key = rcgen::generate_simple_self_signed(["localhost".to_string()])?;
     let cert = certified_key.cert.pem().into_bytes();
-    let key = certified_key.key_pair.serialize_pem().into_bytes();
+    let key = certified_key.signing_key.serialize_pem().into_bytes();
     fs_err::write(cert_path, &cert).wrap_err("unable to save Certificate file")?;
     fs_err::write(key_path, &key).wrap_err("unable to save Key file")?;
     Ok(())
