@@ -50,6 +50,25 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo test --locked --workspace --all-features
 
+  # Dependabot only updates simple-generated, so this fails until the same change is made in simple.
+  drift:
+    name: template drift
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare simple-generated with simple, placeholders filled in
+        run: |
+          cp -r simple "$RUNNER_TEMP/expected"
+          rm "$RUNNER_TEMP/expected/cargo-generate.toml"
+          sed -i \
+            -e 's/{{project-name}}/simple-generated/' \
+            -e 's/{{authors}}/Josh McKinney <joshka@users.noreply.github.com>/' \
+            -e 's/{{ project-name | title_case }}/Simple Generated/' \
+            "$RUNNER_TEMP/expected/Cargo.toml" "$RUNNER_TEMP/expected/README.md"
+          diff -r -u "$RUNNER_TEMP/expected" simple-generated
+
   # Checks that .github/workflows/actions.lock matches the workflows. To add or bump an action, or
   # fix a failure here, see docs/github-actions.md.
   lockfile:
@@ -67,7 +86,7 @@ jobs:
   # Passes only if every job above did. Require this one check to make them all block merging.
   required:
     runs-on: ubuntu-slim
-    needs: [fmt, clippy, test, lockfile]
+    needs: [fmt, clippy, test, drift, lockfile]
     if: ${{ always() }}
     permissions: {}
     steps:
