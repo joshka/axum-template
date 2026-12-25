@@ -50,7 +50,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo test --locked --workspace --all-features
 
-  # Dependabot only updates simple-generated, so this fails until the same change is made in simple.
+  # Renovate only updates simple-generated, so this fails until the same change is made in simple.
   drift:
     name: template drift
     runs-on: ubuntu-slim
