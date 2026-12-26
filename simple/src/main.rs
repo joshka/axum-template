@@ -1,4 +1,4 @@
-use std::{io, time::Duration};
+use std::{io, net::SocketAddr, time::Duration};
 
 use axum::{routing::get, Router};
 use cli::Cli;
@@ -43,9 +43,9 @@ async fn run(args: Cli) -> Result<()> {
 
 async fn start_service(
     args: &Cli,
-    handle: axum_server::Handle,
+    handle: axum_server::Handle<SocketAddr>,
 ) -> Result<JoinHandle<io::Result<()>>> {
-    let addr = (args.ip, args.port).into();
+    let addr = SocketAddr::from((args.ip, args.port));
     let config = tls::init(&args.data_dir).await?;
     let server = axum_server::bind_rustls(addr, config).handle(handle);
     let app = router().into_make_service();
