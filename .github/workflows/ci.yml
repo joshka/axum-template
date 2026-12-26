@@ -50,7 +50,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo test --locked --workspace --all-features
 
-  # Renovate only updates simple-generated, so this fails until the same change is made in simple.
+  # Renovate updates dependency versions in both, but any code changes have to be made in both by hand.
   drift:
     name: template drift
     runs-on: ubuntu-slim
