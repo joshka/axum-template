@@ -1,9 +1,40 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "CI fails until an update to simple-generated is also made in simple",
+  "description": "Updates simple and simple-generated together. CI fails if they differ",
   "extends": ["github>joshka/renovate-config"],
   "constraints": {
     "ghActionsLock": "v0.5.1"
   },
-  "ignorePaths": ["simple/**"]
+  "cargo": {
+    "description": "simple/Cargo.toml has placeholders that cargo can't parse, so the custom manager handles it",
+    "ignorePaths": ["simple/**"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Dependency versions in the template",
+      "managerFilePatterns": ["simple/Cargo.toml"],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "\\[dependencies\\][\\s\\S]*",
+        "(?:^|\\n)(?<depName>[\\w-]+) = (?:\\{ version = )?\"(?<currentValue>\\d[^\"]*)\""
+      ],
+      "datasourceTemplate": "crate"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Use the same branch as the simple-generated update, and wait for a person",
+      "matchManagers": ["custom.regex"],
+      "groupName": null,
+      "groupSlug": null,
+      "automerge": false
+    },
+    {
+      "description": "Compatible updates only change Cargo.lock, which simple doesn't have",
+      "matchManagers": ["custom.regex"],
+      "matchJsonata": ["isBreaking = false"],
+      "enabled": false
+    }
+  ]
 }
