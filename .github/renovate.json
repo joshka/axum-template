@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Updates simple and simple-generated together. CI fails if they differ",
-  "extends": ["github>joshka/renovate-config"],
+  "extends": ["github>joshka/renovate-config", "github>joshka/renovate-config:hands-off"],
   "constraints": {
     "ghActionsLock": "v0.5.1"
   },
@@ -24,11 +24,10 @@
   ],
   "packageRules": [
     {
-      "description": "Use the same branch as the simple-generated update, and wait for a person",
+      "description": "Use the same branch as the simple-generated update",
       "matchManagers": ["custom.regex"],
       "groupName": null,
-      "groupSlug": null,
-      "automerge": false
+      "groupSlug": null
     },
     {
       "description": "Compatible updates only change Cargo.lock, which simple doesn't have",
